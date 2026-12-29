@@ -46,7 +46,7 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/):
 ```
 feat(api): add presigned upload endpoint
 fix(auth): clear session cookie on logout
-chore: bump wrangler to 4.x
+chore: update build dependencies
 ```
 
 Types: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `ci`

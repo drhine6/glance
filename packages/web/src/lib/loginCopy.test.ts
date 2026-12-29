@@ -5,6 +5,7 @@ describe('login copy', () => {
   test('a single-company deploy keeps its pitch and its approved-accounts note', () => {
     const labels = loginFeatures(false).map((f) => f.label)
     expect(labels).toContain('SSO for your domain')
+    expect(labels).toContain('Comment on the page')
     expect(labels).toContain('private · members · team')
     expect(accessNote('Google Workspace', false)).toBe('Approved Google Workspace accounts only · sessions expire after 24h')
     expect(accessNote(null, false)).toBe('Sessions expire after 24h')

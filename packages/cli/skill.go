@@ -35,6 +35,6 @@ func (c *client) skillCmd(argv []string) error {
 		return err
 	}
 	fmt.Fprintf(c.out, "✓ Installed the %s skill for Claude Code → %s\n", skillName, dest)
-	fmt.Fprintln(c.out, "  Other agents (Codex, Cursor): npx skills add plivo-labs/glance --global")
+	fmt.Fprintln(c.out, "  Other agents (Codex, Cursor): npx skills add drhine6/glance --global")
 	return nil
 }

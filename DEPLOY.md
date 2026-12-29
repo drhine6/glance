@@ -1,6 +1,11 @@
-# Deploy (manual / advanced)
+# Deployment
 
-The fast path is `scripts/setup.sh` (see [README](README.md#deploy-in-one-command)). It provisions D1/KV/R2, generates secrets, sets a one-time `BOOTSTRAP_TOKEN`, migrates, deploys both workers, wires the live `workers.dev` URLs into config, and prints the first-run link + token. The manual equivalent is below.
+Use the [Vercel deployment guide](VERCEL.md) for this fork. It covers storage, migrations, Google sign-in and guest access.
+
+<details>
+<summary>Reference for the original hosting setup</summary>
+
+The fast path is `scripts/setup.sh`. It provisions D1/KV/R2, generates secrets, sets a one-time `BOOTSTRAP_TOKEN`, migrates, deploys both workers, wires the live `workers.dev` URLs into config, and prints the first-run link + token. The manual equivalent is below.
 
 ## 1. Provision
 
@@ -255,3 +260,5 @@ Every request with such a token gets the same group sync as a browser sign-in, s
 ### Maintenance write freeze
 
 For a maintenance window (e.g. a database migration), set repo Actions variable `WRITE_FREEZE` to `1` and run the Deploy workflow manually (Actions → Deploy → Run workflow). The main worker then answers every `/api/*` write, and login, with `503` + `Retry-After: 300`; reads keep working. Best-effort writers are not frozen and fail without user impact if the database rejects them: page-view and CLI-usage events, API-key last-used timestamps, and the daily retention cron. Set it back to `0` (or delete it) and run the workflow again to lift the freeze.
+
+</details>

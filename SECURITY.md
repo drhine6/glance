@@ -13,9 +13,7 @@ Only the latest release on `main` receives security fixes.
 
 **Please do not open a public GitHub issue for security vulnerabilities.**
 
-Use GitHub's private vulnerability reporting:
-**Security tab → "Report a vulnerability"**
-(direct link: `https://github.com/plivo-labs/glance/security/advisories/new`)
+Contact your Glance administrator privately and identify the affected version of [Glance](https://github.com/drhine6/glance).
 
 Include:
 - Description of the vulnerability and potential impact

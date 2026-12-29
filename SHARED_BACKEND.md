@@ -6,13 +6,7 @@ Every P0 finding from the design security review is designed-in, not retrofitted
 
 ## Enabling it
 
-The feature is **opt-in per deploy**. Set the data-plane secret on the main worker:
-
-```sh
-cd packages/api && wrangler secret put DATA_TOKEN_SECRET
-```
-
-Unset → `/api/_data` is inert (404). The `documents` table ships with the standard D1 migrations
+This optional feature is disabled on the current deployment. Without `DATA_TOKEN_SECRET`, `/api/_data` returns 404. The `documents` table ships with the standard database migrations
 (`0006_glance_documents.sql`).
 
 ## How it works

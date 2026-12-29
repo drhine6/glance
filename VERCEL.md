@@ -14,7 +14,7 @@ This fork uses one Vercel project with two production domains. Set APP_URL and C
 
 With Node 24 and Bun installed, run `sh server/build.sh` followed by `node --test server/adapter.check.mjs`. The check uses a disposable local SQLite database.
 
-The standard Vercel request limit applies to the entire multipart upload, including overhead. Keep deployments below 4.5 MB. The original CLI works for small deployments. This port does not enable Durable Object realtime updates, glance.db, Workers AI, Slack image rendering or Cloudflare PDF rendering. Use browser print for PDF. Daily and hourly Vercel cron routes require CRON_SECRET.
+The standard Vercel request limit applies to the entire multipart upload, including overhead. Keep deployments below 4.5 MB. The original CLI works for small deployments. This port does not enable Durable Object realtime updates, glance.db, Workers AI, Slack image rendering or server-side PDF rendering. Use browser print for PDF. Daily and hourly Vercel cron routes require CRON_SECRET.
 
 ## External guests
 

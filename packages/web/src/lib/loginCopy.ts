@@ -17,8 +17,8 @@ const FEATURES = [
     detail: 'Three visibility levels per site — from just you to everyone in your org.',
   },
   {
-    label: '$0/month on Cloudflare',
-    detail: 'Workers, R2, D1 and KV at the edge. No servers to patch, global by default.',
+    label: 'Comment on the page',
+    detail: 'Highlight text to leave feedback. Your agent can read the thread and update the same link.',
   },
 ]
 

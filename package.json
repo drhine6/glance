@@ -2,18 +2,15 @@
   "name": "glance",
   "private": true,
   "type": "module",
-  "description": "An open-source alternative to Claude Artifacts for every coding agent — self-hosted on Cloudflare.",
+  "description": "Publish and review pages, dashboards, and reports with your coding agent.",
   "author": "Plivo Inc.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/plivo-labs/glance.git"
+    "url": "https://github.com/drhine6/glance.git"
   },
-  "homepage": "https://github.com/plivo-labs/glance#readme",
-  "bugs": {
-    "url": "https://github.com/plivo-labs/glance/issues"
-  },
-  "keywords": ["static-hosting", "cloudflare-workers", "hono", "r2", "d1"],
+  "homepage": "https://github.com/drhine6/glance#readme",
+  "keywords": ["static-hosting", "hono", "collaboration"],
   "engines": {
     "node": ">=20"
   },

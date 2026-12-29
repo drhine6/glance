@@ -5,7 +5,7 @@ description: Use the `glance` CLI to build a self-contained HTML explainer/dashb
 
 # Glance CLI
 
-`glance` uploads a local folder to a Glance instance (static hosting on Cloudflare Workers) and returns a URL. It's a single self-contained binary — nothing else to install.
+`glance` uploads a local folder to a Glance instance and returns a URL. It's a single self-contained binary — nothing else to install.
 
 ## Install
 
@@ -22,7 +22,7 @@ This drops the `glance` binary on your PATH (pre-pointed at that instance) and i
 The CLI talks to `GLANCE_API_URL` (default `http://localhost:8787`). It's read on **every** command. For a self-hosted deploy:
 
 ```bash
-export GLANCE_API_URL=https://glance.your-subdomain.workers.dev
+export GLANCE_API_URL=https://glance.example.com
 ```
 
 Put it in your shell profile to make it permanent. Token + URL are saved to `~/.glance/config.json`.

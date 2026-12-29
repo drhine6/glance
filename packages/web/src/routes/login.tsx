@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 import '@/tailwind.css'
 
 // Public source — surfaced in the header + footer so a self-hoster can find the repo.
-const REPO_URL = 'https://github.com/plivo-labs/glance'
+const REPO_URL = 'https://github.com/drhine6/glance'
 
 const ERRORS: Record<string, string> = {
   oauth: "Sign-in didn't go through. Try again.",
@@ -135,9 +135,8 @@ export function Component() {
               className="pl-reveal mt-6 max-w-md text-body-lg text-muted-foreground"
               style={{ animationDelay: '285ms' }}
             >
-              An open-source alternative to Claude Artifacts. Any agent ships a self-contained page or app to a live URL
-              — then you review it in the browser and it fixes itself. No bundler, no Docker, no deploy pipeline to
-              babysit.
+              Share a page, dashboard, or report with a link. Review it together in the browser and ask your agent to
+              make changes from the comments.
             </p>
 
             {/* spec grid: 1px hairline gaps over the border colour, mono index per cell */}
@@ -276,10 +275,9 @@ export function Component() {
         </main>
 
         <footer
-          className="pl-reveal flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-kicker text-muted-foreground"
+          className="pl-reveal flex items-center justify-end text-kicker text-muted-foreground"
           style={{ animationDelay: '570ms' }}
         >
-          <span>$0/month · Workers + R2 + D1 + KV</span>
           <a
             href={REPO_URL}
             target="_blank"
