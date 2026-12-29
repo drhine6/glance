@@ -24,6 +24,7 @@ async function rootLoader(): Promise<RootData> {
     if (err instanceof ApiError && err.status === 401) user = null
     else throw err
   }
+  if (user?.guest) throw redirect('/guest-access')
   noteOpenSignup(user)
   noteAiFeatures(user)
   notePublicSites(user)
@@ -83,6 +84,7 @@ export type { LoaderFunctionArgs }
 // the createRoot/render side effect. See router.test.ts.
 export const routeConfig: RouteObject[] = [
   // Login is a standalone, full-bleed route (its own Plivo hero) outside the shell.
+  { path: '/guest-access', lazy: () => import('./routes/guest'), ErrorBoundary: RootError },
   { path: '/login', lazy: () => import('./routes/login') },
   // Site preview is full-bleed too — a chrome-less, full-screen iframe (opened in a new tab).
   // Lives outside the shell so there's no header/nav; loader 401 → /login, 403/404/410 → RootError.

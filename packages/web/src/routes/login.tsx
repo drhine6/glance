@@ -193,7 +193,15 @@ export function Component() {
             </div>
 
             <div className="rounded border bg-card p-6">
-              {error && <ErrorBanner className="mb-4">{error === 'denied' ? deniedMessage(openSignup) : (ERRORS[error] ?? 'Sign-in error.')}</ErrorBanner>}
+              {error && (
+                <ErrorBanner className="mb-4">
+                  {error === 'denied'
+                    ? googleEnabled && !openSignup
+                      ? 'Use your work account or the Gmail or Google Workspace address on your active invitation.'
+                      : deniedMessage(openSignup)
+                    : (ERRORS[error] ?? 'Sign-in error.')}
+                </ErrorBanner>
+              )}
               {oidcEnabled && (
                 <Button size="lg" className="h-11 w-full" onClick={() => signIn('oidc')}>
                   Sign in with {oidcName}
@@ -214,6 +222,19 @@ export function Component() {
                 </Button>
               )}
 
+              {googleEnabled && (
+                <Button
+                  className="mt-3 w-full"
+                  variant="outline"
+                  onClick={() =>
+                    window.location.assign(
+                      `/api/auth/google?guest=1${next ? `&next=${encodeURIComponent(next)}` : ''}`,
+                    )
+                  }
+                >
+                  Sign in as an invited guest
+                </Button>
+              )}
               {bootstrapAvailable && <SetupPanel next={next} withDivider={googleEnabled || oidcEnabled} />}
 
               {import.meta.env.DEV && (
@@ -238,7 +259,11 @@ export function Component() {
                 </p>
               )}
 
-              <p className="mt-4 text-center text-muted-foreground text-xs">{accessNote(provider, openSignup)}</p>
+              <p className="mt-4 text-center text-muted-foreground text-xs">
+                {googleEnabled && !openSignup
+                  ? 'Employees and invited guests · sessions expire after 24h'
+                  : accessNote(provider, openSignup)}
+              </p>
 
               {legal.length > 0 && (
                 <p className="mt-2 text-center text-muted-foreground text-xs">

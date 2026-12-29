@@ -1,3 +1,4 @@
+import { isGuest } from '../lib/guests'
 import { and, desc, eq, inArray, isNull, or, type SQL, sql } from 'drizzle-orm'
 import type { DrizzleD1Database } from 'drizzle-orm/d1'
 import { type Context, Hono } from 'hono'
@@ -407,6 +408,8 @@ sites.get('/:spaceSlug/:siteSlug', async (c) => {
   const { facts, extras } = await (user
     ? fetchAccessFacts(db, spaceSlug, siteSlug, user.id, filesStmt, starStmt(user.id))
     : fetchAccessFacts(db, spaceSlug, siteSlug, null))
+  if (user && isGuest(user.id) && (!facts.user?.guestRevision || facts.user.guestRevision !== user.guestRevision))
+    return c.json({ error: 'not found' }, 404)
   const site = facts.site
   // Existence (404) is still decided before any auth-dependent branch, so a missing site never
   // leaks — the site row rides the same batch.
@@ -458,7 +461,7 @@ sites.get('/:spaceSlug/:siteSlug', async (c) => {
   if (!user) return c.json({ error: 'forbidden' }, 401)
   const contentUrl = `${contentOrigin(c.env, site.id)}/_t/${await signToken(
     c.env.CONTENT_TOKEN_SECRET,
-    user.id,
+    isGuest(user.id) ? `${user.id}:${user.guestRevision}` : user.id,
     tokenScope(c.env, spaceSlug, siteSlug, site.id),
     CONTENT_TOKEN_TTL,
   )}/${spaceSlug}/${siteSlug}/`
@@ -466,7 +469,7 @@ sites.get('/:spaceSlug/:siteSlug', async (c) => {
   // Manifest gate: only someone who can REPLACE the content (owner / editor) gets the
   // file list + contentVersion — the pull-and-redeploy payload. A plain viewer sees their canReplace:
   // false and no manifest, so they can't enumerate the site's files.
-  const replaceable = canReplace(user, site, role)
+  const replaceable = !isGuest(user.id) && canReplace(user, site, role)
   return c.json({
     id: site.id,
     spaceSlug,
@@ -475,7 +478,7 @@ sites.get('/:spaceSlug/:siteSlug', async (c) => {
     visibility: site.visibility,
     status: site.status,
     theme: site.theme,
-    isOwner: user.id === site.ownerId,
+    isOwner: !isGuest(user.id) && user.id === site.ownerId,
     canReplace: replaceable,
     starred: starRows.length > 0,
     ...(role ? { role } : {}),
@@ -703,6 +706,8 @@ sites.put('/:spaceSlug/:siteSlug/shares', requireAuth, requireControlGrant, asyn
 
   const grants = parseShareGrants(await c.req.json().catch(() => null))
   if ('error' in grants) return c.json({ error: grants.error }, 400)
+  if (grants.users.some((u) => isGuest(u.userId) && u.role === 'editor'))
+    return c.json({ error: 'Guests receive review access only' }, 400)
 
   // Keep only ids that exist (real users; group-type spaces) so a stale id can't fail the batch
   // insert on an FK violation.

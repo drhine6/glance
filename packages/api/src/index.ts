@@ -1,3 +1,4 @@
+import { guests, guestHome } from './routes/guests'
 import { contentCspSource } from './lib/content-origin'
 import { Hono } from 'hono'
 import { secureHeaders } from 'hono/secure-headers'
@@ -190,6 +191,8 @@ app.route('/api/notifications', notifications)
 // Self-service control-plane API keys (mint/list/revoke), scoped to the caller's own keys.
 app.route('/api/api-keys', apiKeys)
 app.route('/api/whats-new', whatsNew)
+app.route('/api/admin/guests', guests)
+app.route('/api/guest', guestHome)
 app.route('/api/admin', admin)
 // Slack Events API (link_shared → chat.unfurl). Authenticated by Slack's HMAC signature, not a
 // session: requireSameOrigin above only guards COOKIE-authed unsafe methods, so this cookieless

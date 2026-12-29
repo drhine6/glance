@@ -15,3 +15,14 @@ This fork uses one Vercel project with two production domains. Set APP_URL and C
 With Node 24 and Bun installed, run `sh server/build.sh` followed by `node --test server/adapter.check.mjs`. The check uses a disposable local SQLite database.
 
 The standard Vercel request limit applies to the entire multipart upload, including overhead. Keep deployments below 4.5 MB. The original CLI works for small deployments. This port does not enable Durable Object realtime updates, glance.db, Workers AI, Slack image rendering or Cloudflare PDF rendering. Use browser print for PDF. Daily and hourly Vercel cron routes require CRON_SECRET.
+
+## External guests
+
+Keep ALLOWED_HD set to the employee Workspace domain. The OAuth client must allow external Google accounts. Check Google Auth Platform → Audience for the project before inviting contractors. In testing mode, add the invited addresses as Google test users if required. Changing the audience can affect other clients in the same Google project.
+
+In Admin → Guests, save a Gmail or Google Workspace address, then copy the guest sign-in link and send it to the invitee. The link is reusable and carries no credential. Glance checks the verified address and binds the first successful sign-in to the Google account ID. There is no automated email delivery.
+
+- Select group spaces to include their current and future team and members pages. Private pages require direct sharing. With no spaces selected, use Share on an individual page. Direct shares give review access only.
+- Guests use a separate dashboard and can comment. They cannot browse the employee directory, team feed or other spaces. Guest publishing is optional and limited to a single Markdown document per deployment in an assigned space. Glance forces members visibility and escapes embedded HTML because the content domain is shared.
+- Dates expire at the end of the selected UTC day. Saving a change invalidates previous sessions and signed links. Revoke also removes direct page shares. Past comments and published pages remain.
+- Run `node --test server/*.check.mjs` after building the server bundle. The guest test uses local SQLite, in-memory files and a simulated Google token exchange.

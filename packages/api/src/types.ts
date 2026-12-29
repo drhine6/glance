@@ -117,6 +117,7 @@ export interface Bindings {
 
 /** The minimal user identity stored in KV and attached to the request context. */
 export interface SessionUser {
+  guestRevision?: string
   id: string
   email: string
   name: string | null
@@ -135,6 +136,7 @@ export type Credential =
 
 /** Hono context variables set by middleware. */
 export interface Variables {
+  guest?: import('./lib/guests').GuestAccess
   db: DrizzleD1Database
   user: SessionUser
   // The resolved credential (session / cli / key), set by requireAuth. Absent on unauthenticated

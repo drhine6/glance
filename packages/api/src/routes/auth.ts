@@ -1,3 +1,4 @@
+import { guestSignIn, isGuest } from '../lib/guests'
 import { CodeChallengeMethod, decodeIdToken, generateCodeVerifier, generateState } from 'arctic'
 import { and, eq, inArray, isNull, or } from 'drizzle-orm'
 import { type Context, Hono } from 'hono'
@@ -126,7 +127,7 @@ auth.get('/google', async (c) => {
   return beginOauth(c, 'google', (state, codeVerifier) => {
     const url = createGoogle(c.env).createAuthorizationURL(state, codeVerifier, OAUTH_SCOPES)
     // UX hint only; the hd claim is verified server-side. Open signup has no domain to hint.
-    if (!isOpenSignup(c.env)) url.searchParams.set('hd', c.env.ALLOWED_HD)
+    if (!isOpenSignup(c.env) && c.req.query('guest') !== '1') url.searchParams.set('hd', c.env.ALLOWED_HD)
     return url
   })
 })
@@ -146,7 +147,12 @@ auth.get('/callback', async (c) => {
 
   // Hard gate: trust the SIGNED claims, not the request param.
   const email = acceptedGoogleEmail(c.env, claims)
-  if (!email) return c.redirect('/login?error=denied')
+  if (!email) {
+    const guest = await guestSignIn(c.get('db'), c.env, claims)
+    if (!guest) return c.redirect('/login?error=denied')
+    await createSession(c, guest)
+    return c.redirect(safeNext(round.stored.next) ?? '/guest-access')
+  }
 
   const db = c.get('db')
   const user = await signingIn(c, () => findOrCreateIdentity(db, c.env, 'google', claims, email))
@@ -246,6 +252,7 @@ auth.get('/me', requireAuth, async (c) => {
     .limit(1)
   return c.json({
     ...user,
+    ...(isGuest(user.id) ? { guest: true } : {}),
     hasUsedCli: used.length > 0,
     openSignup: isOpenSignup(c.env),
     aiEnabled: isAiEnabled(c.env),
@@ -527,6 +534,7 @@ async function findOrCreateIdentity(
   // that fails the host pin leaves the stored URL untouched rather than clearing a good one.
   const avatarUrl = sanitizeAvatarUrl(claims.picture)
 
+  if (existing && isGuest(existing.id)) throw new SignInRefused('link')
   if (existing) {
     const name = claims.name ?? existing.name
     // The subject condition makes adoption atomic: of two sign-ins that both found this row

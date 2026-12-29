@@ -1,3 +1,4 @@
+import { isGuest } from '../lib/guests'
 import { isOpenSignup } from '../lib/oauth'
 import { and, desc, eq, ne, sql } from 'drizzle-orm'
 import { Hono } from 'hono'
@@ -183,6 +184,7 @@ spaces.post('/:slug/members', requireAuth, requireControlGrant, async (c) => {
   )[0]
   if (!target) return c.json({ error: 'user not found — they must sign in once first' }, 404)
 
+  if (isGuest(target.id)) return c.json({ error: 'Manage external access in Admin → Guests' }, 403)
   // Idempotent invite: ONLY a composite-PK collision (already a member) is a no-op success. Any
   // other write failure is real — surface it as a 5xx rather than masking it behind a false ok.
   try {

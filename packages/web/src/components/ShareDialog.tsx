@@ -184,6 +184,8 @@ export function ShareDialog({
                 checked={(u) => selUsers.has(u.id)}
                 onToggle={(u) => setSelUsers((s) => toggleUser(s, u.id))}
                 trailing={(u) => {
+                  if (u.id.startsWith('guest-'))
+                    return <span className="text-xs text-muted-foreground">Guest · review only</span>
                   const role = selUsers.get(u.id)
                   return role !== undefined ? (
                     <RolePicker role={role} onChange={(r) => setSelUsers((s) => new Map(s).set(u.id, r))} />

@@ -1,3 +1,4 @@
+import { isGuest } from './guests'
 import type { Site } from '../db/schema'
 import type { SessionUser } from '../types'
 import { isLapsed } from './expiry'
@@ -46,6 +47,11 @@ export function checkAccess(
   // Explicit per-user / per-group grant — additive on top of the visibility tier.
   if (isShared && user) return ALLOW
 
+  if (user && isGuest(user.id)) {
+    return isMember && (site.visibility === 'team' || site.visibility === 'members')
+      ? ALLOW
+      : { ok: false, status: 403 }
+  }
   switch (site.visibility) {
     case 'team':
     case 'public':

@@ -474,3 +474,15 @@ export type NewApiKey = typeof apiKeys.$inferInsert
 export type Visibility = Site['visibility']
 export type SpaceType = Space['type']
 export type ThreadStatus = CommentThread['status']
+
+// Guest grants use stable space IDs. They never add users to the employee roster.
+export const guestAccess = sqliteTable('guest_access', {
+  userId: text('userId')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  spaceIds: text('spaceIds', { mode: 'json' }).$type<string[]>().notNull(),
+  expiresAt: text('expiresAt'),
+  publish: integer('publish', { mode: 'boolean' }).notNull().default(false),
+  revision: text('revision').notNull(),
+  revokedAt: text('revokedAt'),
+})

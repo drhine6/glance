@@ -1,3 +1,4 @@
+import { isGuest } from './lib/guests'
 import { and, eq } from 'drizzle-orm'
 import type { DrizzleD1Database } from 'drizzle-orm/d1'
 import { type Context, Hono } from 'hono'
@@ -152,6 +153,11 @@ app.get('/_t/:token/:space/:site/*', async (c) => {
     (await verifyToken(c.env.CONTENT_TOKEN_SECRET, `${space}/${site}`, token)) ??
     (await verifyToken(c.env.CONTENT_TOKEN_SECRET, hostBoundScope(c.req.url, space, site), token))
   if (!userId) return c.text('Invalid or expired link', 403)
+  if (isGuest(userId)) {
+    const [id, revision] = userId.split(':')
+    if (!id || !revision) return c.text('Forbidden', 403)
+    return serve(c, space, site, restOf(c.req.url, 4), id, false, revision)
+  }
   if (userId !== ANONYMOUS_VIEWER) return serve(c, space, site, restOf(c.req.url, 4), userId)
   // A signed-out visitor's token (minted only for a public site, only where the deploy has that
   // tier). The setting is checked again HERE, not only at mint: turning the tier off must stop a
@@ -172,7 +178,15 @@ app.get('/:space/:site/*', (c) => serve(c, c.req.param('space'), c.req.param('si
 // `userId` is the token-bound viewer for gated requests. null is a request with no account behind
 // it: untokened (always refused), or — with `anonymous` — a signed-out visitor's token, which
 // reaches a `public` site and gets the page only (no annotate client, no glance.db, no raw source).
-async function serve(c: Ctx, spaceSlug: string, siteSlug: string, rest: string, userId: string | null, anonymous = false): Promise<Response> {
+async function serve(
+  c: Ctx,
+  spaceSlug: string,
+  siteSlug: string,
+  rest: string,
+  userId: string | null,
+  anonymous = false,
+  guestRevision?: string,
+): Promise<Response> {
   const db = getDb(c, anonymous ? 'first-primary' : 'first-unconstrained')
   const reqPath = normalizePath(rest)
   const cols = { path: files.path, storageKey: files.storageKey, mimeType: files.mimeType, size: files.size, etag: files.etag }
@@ -219,6 +233,8 @@ async function serve(c: Ctx, spaceSlug: string, siteSlug: string, rest: string, 
   // checkAccess the data plane uses — both surfaces enforce the SAME rules, role included: a
   // superadmin reads this site only if the tiers admit them. The archive decision lives THERE
   // (410), so it stays one rule rather than a blanket early 410 here.
+  if (userId && isGuest(userId) && (!guestRevision || guestRevision !== facts.user?.guestRevision))
+    return c.text('Forbidden', 403)
   if (userId !== null && !facts.user) return c.text('Forbidden', 403)
   const access = facts.user
     ? checkAccess(siteRow, facts.user, facts.isMember, isSharedFromFacts(facts))

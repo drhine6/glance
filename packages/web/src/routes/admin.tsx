@@ -1,3 +1,4 @@
+import { GuestAdmin, type GuestsData } from '@/components/GuestAdmin'
 import { useHasPublicSites } from '@/lib/publicSites'
 import { useState } from 'react'
 import {
@@ -58,7 +59,7 @@ interface AdminUser {
   createdAt: string
 }
 
-type AdminTab = 'overview' | 'sites' | 'spaces' | 'users'
+type AdminTab = 'overview' | 'sites' | 'spaces' | 'users' | 'guests'
 
 interface SitesData {
   sites: AdminSite[]
@@ -85,15 +86,16 @@ interface StatsData {
 }
 
 type LoaderData =
+  | { tab: 'guests'; data: GuestsData }
   | { tab: 'overview'; data: StatsData }
   | { tab: 'sites'; data: SitesData }
   | { tab: 'spaces'; data: AdminSpace[] }
   | { tab: 'users'; data: AdminUser[] }
 
-const TABS: AdminTab[] = ['overview', 'sites', 'spaces', 'users']
+const TABS: AdminTab[] = ['overview', 'sites', 'spaces', 'users', 'guests']
 
 function asTab(value: string | null): AdminTab {
-  return value === 'sites' || value === 'spaces' || value === 'users' ? value : 'overview'
+  return value === 'sites' || value === 'spaces' || value === 'users' || value === 'guests' ? value : 'overview'
 }
 
 // If the requested page overshoots the available pages — e.g. the last row of the last page was
@@ -109,6 +111,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url)
   const tab = asTab(url.searchParams.get('tab'))
   try {
+    if (tab === 'guests') return { tab, data: await api.get<GuestsData>('/api/admin/guests') } satisfies LoaderData
     if (tab === 'overview') {
       const data = await api.get<StatsData>('/api/admin/stats')
       return { tab, data } satisfies LoaderData
@@ -624,7 +627,7 @@ function UsersPanel({ users }: { users: AdminUser[] }) {
                   <Badge>superadmin</Badge>
                 ) : (
                   <Badge variant="secondary" className="text-muted-foreground">
-                    member
+                    {u.id.startsWith('guest-') ? 'guest' : 'member'}
                   </Badge>
                 )}
               </TableCell>
@@ -644,13 +647,15 @@ export function Component() {
   const tab = loaderData.tab
 
   const description =
-    loaderData.tab === 'overview'
-      ? 'Usage at a glance'
-      : loaderData.tab === 'sites'
-        ? `${loaderData.data.total} site${loaderData.data.total === 1 ? '' : 's'}`
-        : loaderData.tab === 'spaces'
-          ? `${loaderData.data.length} space${loaderData.data.length === 1 ? '' : 's'}`
-          : `${loaderData.data.length} user${loaderData.data.length === 1 ? '' : 's'}`
+    loaderData.tab === 'guests'
+      ? 'Manage external access'
+      : loaderData.tab === 'overview'
+        ? 'Usage at a glance'
+        : loaderData.tab === 'sites'
+          ? `${loaderData.data.total} site${loaderData.data.total === 1 ? '' : 's'}`
+          : loaderData.tab === 'spaces'
+            ? `${loaderData.data.length} space${loaderData.data.length === 1 ? '' : 's'}`
+            : `${loaderData.data.length} user${loaderData.data.length === 1 ? '' : 's'}`
 
   function onTabChange(next: string) {
     // Switching tabs starts fresh — drop site-only filters/pagination.
@@ -662,7 +667,7 @@ export function Component() {
       <PageHeader eyebrow="admin" title="Admin" description={description} />
 
       <Tabs value={tab} onValueChange={onTabChange} className="space-y-6">
-        <TabsList>
+        <TabsList className="max-w-full overflow-x-auto justify-start">
           {TABS.map((t) => (
             <TabsTrigger key={t} value={t} className="capitalize">
               {t}
@@ -673,6 +678,7 @@ export function Component() {
         {loaderData.tab === 'overview' && <StatsPanel data={loaderData.data} />}
         {loaderData.tab === 'sites' && <SitesPanel data={loaderData.data} />}
         {loaderData.tab === 'spaces' && <SpacesPanel spaces={loaderData.data} />}
+        {loaderData.tab === 'guests' && <GuestAdmin data={loaderData.data} />}
         {loaderData.tab === 'users' && <UsersPanel users={loaderData.data} />}
       </Tabs>
     </div>

@@ -1,3 +1,4 @@
+import { isGuest } from '../lib/guests'
 import { publishingBlocked } from '../lib/content-origin'
 import { and, eq, sql } from 'drizzle-orm'
 import { Hono } from 'hono'
@@ -63,7 +64,9 @@ upload.post('/:spaceSlug/:siteSlug', requireAuth, requireControlGrant, async (c)
   // only touches sites.visibility when it was explicitly provided (else replace keeps the existing
   // tier), so the two cases must stay distinguishable — `|| 'team'` alone can't tell them apart.
   const hasVisibility = typeof rawVisibility === 'string' && rawVisibility !== ''
-  const visibility = writableVisibility(c.env, rawVisibility || defaultVisibility(c.env), user)
+  const visibility = isGuest(user.id)
+    ? 'members'
+    : writableVisibility(c.env, rawVisibility || defaultVisibility(c.env), user)
   // Optional design theme, mirroring visibility's create/replace split: CREATE applies it (absent →
   // default); REPLACE only touches sites.theme when the field was explicitly sent, so an agent's
   // plain redeploy never strips a theme picked in the UI. 'default'/'none'/'' explicitly CLEARS it
@@ -173,6 +176,17 @@ upload.post('/:spaceSlug/:siteSlug', requireAuth, requireControlGrant, async (c)
   const space = spaceRows[0]
   if (!space) return c.json({ error: 'space not found' }, 404)
   const existing = existingRows[0]
+  const guest = c.get('guest')
+  if (isGuest(user.id)) {
+    if (
+      !guest?.publish ||
+      !guest.spaceIds.includes(space.id) ||
+      (existing && (existing.ownerId !== user.id || existing.visibility !== 'members'))
+    )
+      return c.json({ error: 'Publishing is restricted to your assigned projects' }, 403)
+    if (items.length !== 1 || !/^[a-zA-Z0-9_-]+\.(md|markdown)$/.test(items[0]?.path ?? ''))
+      return c.json({ error: 'Guest publishing accepts one Markdown document' }, 400)
+  }
 
   const replace = c.req.query('replace') === 'true'
   const isCreate = !existing
@@ -187,7 +201,7 @@ upload.post('/:spaceSlug/:siteSlug', requireAuth, requireControlGrant, async (c)
   if (!existing) {
     // CREATE: space members only — neither an editor grant nor the superadmin role confers a
     // create right (an admin publishing into someone else's space isn't a custodial power).
-    if (memberRows.length === 0) return c.json({ error: 'forbidden' }, 403)
+    if (!guest && memberRows.length === 0) return c.json({ error: 'forbidden' }, 403)
     if (!isValidSlug(siteSlug)) return c.json({ error: 'invalid siteSlug' }, 400)
     siteId = crypto.randomUUID()
   } else {

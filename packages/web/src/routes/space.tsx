@@ -59,7 +59,7 @@ function InviteMembersDialog({ slug }: { slug: string }) {
     setSelected(new Set())
     api
       .get<UserLite[]>('/api/users')
-      .then(setUsers)
+      .then((people) => setUsers(people.filter((u) => !u.id.startsWith('guest-'))))
       .catch((err) =>
         toast.error('Could not load people', { description: err instanceof Error ? err.message : undefined }),
       )

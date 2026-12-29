@@ -4,6 +4,7 @@ export type Visibility = 'private' | 'members' | 'team' | 'public'
 export type SiteStatus = 'active' | 'archived' | 'expired'
 
 export interface Me {
+  guest?: boolean
   id: string
   email: string
   name: string | null

@@ -214,9 +214,10 @@ async function notifyForComment(
     c,
     (async () => {
       try {
-        const requested = Array.isArray(opts.rawMentions)
-          ? [...new Set(opts.rawMentions.filter((m): m is string => typeof m === 'string' && m !== callerId))]
-          : []
+        const requested =
+          !c.get('guest') && Array.isArray(opts.rawMentions)
+            ? [...new Set(opts.rawMentions.filter((m): m is string => typeof m === 'string' && m !== callerId))]
+            : []
         let mentionRecipients: string[] = []
         if (requested.length > 0) {
           const allowed = new Set((await listMentionableUsers(db, site, callerId, isOpenSignup(c.env))).map((u) => u.id))

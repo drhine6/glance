@@ -1,6 +1,6 @@
-import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, ne, sql, or, isNull, gt } from 'drizzle-orm'
 import { Hono } from 'hono'
-import { siteUserShares, sites, spaceMembers, users as usersTable } from '../db/schema'
+import { guestAccess, siteUserShares, sites, spaceMembers, users as usersTable } from '../db/schema'
 import { D1_MAX_IN, chunk } from '../lib/d1'
 import { isOpenSignup } from '../lib/oauth'
 import { requireAuth } from '../middleware/auth'
@@ -25,18 +25,34 @@ users.get('/', requireAuth, async (c) => {
   const db = c.get('db')
   const email = c.req.query('email')?.trim().toLowerCase()
 
+  // Keep expired and revoked identities out of the sharing picker.
+  const selectable = or(
+    sql`${usersTable.id} NOT LIKE 'guest-%'`,
+    inArray(
+      usersTable.id,
+      db
+        .select({ id: guestAccess.userId })
+        .from(guestAccess)
+        .where(
+          and(
+            isNull(guestAccess.revokedAt),
+            or(isNull(guestAccess.expiresAt), gt(guestAccess.expiresAt, new Date().toISOString())),
+          ),
+        ),
+    ),
+  )
   if (email !== undefined) {
     if (!email.includes('@')) return c.json([])
     const rows = await db
       .select(project)
       .from(usersTable)
-      .where(and(sql`lower(${usersTable.email}) = ${email}`, ne(usersTable.id, me.id)))
+      .where(and(sql`lower(${usersTable.email}) = ${email}`, ne(usersTable.id, me.id), selectable))
       .limit(1)
     return c.json(rows)
   }
 
   if (!isOpenSignup(c.env)) {
-    const rows = await db.select(project).from(usersTable).orderBy(asc(usersTable.email))
+    const rows = await db.select(project).from(usersTable).where(selectable).orderBy(asc(usersTable.email))
     return c.json(rows.filter((u) => u.id !== me.id))
   }
 

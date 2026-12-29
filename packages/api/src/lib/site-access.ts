@@ -1,3 +1,4 @@
+import { activeGuest, isGuest } from './guests'
 import { and, eq } from 'drizzle-orm'
 import type { BatchItem, BatchResponse } from 'drizzle-orm/batch'
 import type { DrizzleD1Database } from 'drizzle-orm/d1'
@@ -171,8 +172,21 @@ export async function fetchAccessFacts<T extends readonly BatchItem<'sqlite'>[]>
 ): Promise<{ facts: AccessFacts; extras: BatchResponse<T> }> {
   const factsStmts = accessFactsStatements(db, spaceSlug, siteSlug, userId)
   const rows = await batchAll(db, [...factsStmts, ...extras])
+  const facts = assembleAccessFacts(userId, rows.slice(0, factsStmts.length))
+  if (userId && isGuest(userId)) {
+    const grant = await activeGuest(db, userId)
+    if (!grant || !facts.user || !facts.site) facts.site = null
+    else {
+      facts.isMember = grant.spaceIds.includes(facts.site.spaceId)
+      facts.groupShared = false
+      if (facts.directRole) facts.directRole = 'viewer'
+      if (!facts.directRole && !(facts.isMember && ['team', 'members'].includes(facts.site.visibility)))
+        facts.site = null
+      facts.user.guestRevision = grant.revision
+    }
+  }
   return {
-    facts: assembleAccessFacts(userId, rows.slice(0, factsStmts.length)),
+    facts,
     // The ONE cast at this boundary: `rows` lost the tuple split when the facts statements and
     // `extras` were flattened into a single batch array, so the tail slice is re-asserted back
     // to the extras tuple's per-statement row types. Sound because batchAll returns results in

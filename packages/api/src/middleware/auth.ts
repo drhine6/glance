@@ -1,3 +1,4 @@
+import { activeGuest, isGuest, guestRoute } from '../lib/guests'
 import type { Context } from 'hono'
 import { getCookie } from 'hono/cookie'
 import { createMiddleware } from 'hono/factory'
@@ -51,6 +52,13 @@ export const requireAuth = createMiddleware<AppEnv>(async (c, next) => {
   // this middleware), so FCP is unaffected.
   const user = await getUserById(c.get('db'), credential.user.id)
   if (!user) return c.json({ error: 'unauthorized' }, 401)
+  if (isGuest(user.id)) {
+    const grant = await activeGuest(c.get('db'), user.id)
+    if (!grant || grant.revision !== credential.user.guestRevision)
+      return c.json({ error: 'Guest access expired or changed' }, 401)
+    if (!guestRoute(c.req.method, c.req.path, grant.publish)) return c.json({ error: 'Guest access restricted' }, 403)
+    c.set('guest', grant)
+  }
   // The one thing kept from the snapshot: the mark that this sign-in proved the mailbox (see
   // routes/auth.ts mailboxMark). It is not a column, and it holds only for the address it was
   // given for, so an account whose address changed since loses it.
