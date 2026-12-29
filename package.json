@@ -38,5 +38,11 @@
     "@biomejs/biome": "^2.5.0",
     "typescript": "^7.0.2",
     "wrangler": "^4.100.0"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "@vercel/blob": "^3.0.1",
+    "@vercel/functions": "^4.0.8",
+    "@worker-tools/html-rewriter": "^0.1.0-pre.19"
   }
 }

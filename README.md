@@ -1,5 +1,7 @@
 # Glance
 
+For this fork, see [Vercel deployment instructions](VERCEL.md). The upstream Cloudflare instructions follow.
+
 **Self-hosted artifacts for any coding agent.** Your agent builds a page, dashboard, or app and publishes it to a live URL with one command. You leave comments in the browser, like in a Google Doc. The agent reads them and fixes the page.
 
 Works with Claude Code, Cursor, Codex, Cline, Aider, or anything else that can run a shell command. Runs on Cloudflare's free tier.
