@@ -83,8 +83,8 @@ test('Google guests are limited to active grants, including previously issued li
   })
   globalThis.HTMLRewriter = HTMLRewriter
   async function login(extra = {}) {
-    Object.assign(claims, { email, email_verified: true, sub: 'external-user' }, extra)
-    const r = await call('', 'auth/google?guest=1')
+    Object.assign(claims, { email, email_verified: true, sub: 'external-user', hd: undefined }, extra)
+    const r = await call('', 'auth/google')
     const auth = new URL(r.headers.get('location'))
     assert.equal(auth.searchParams.has('hd'), false)
     const res = await call(
@@ -93,6 +93,9 @@ test('Google guests are limited to active grants, including previously issued li
     )
     return session(res)
   }
+  const staff = await login({ email: 'staff@example.com', hd: 'example.com', sub: 'employee' })
+  assert.ok(staff)
+  assert.equal((await call(staff, 'sites/team')).status, 200)
   assert.ok(!(await login({ email: 'other@gmail.com' })))
   assert.ok(!(await login({ email_verified: false })))
   let guest = await login()

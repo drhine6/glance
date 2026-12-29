@@ -24,10 +24,12 @@ describe('GET /google guard (creds optional)', () => {
     expect(res.headers.get('location') ?? '').toContain('accounts.google.com')
   })
 
-  test('a single-domain deploy hints its domain to Google; open signup sends no hd hint', async () => {
+  test('employees and guests share an unrestricted account picker', async () => {
     const creds = { GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'secret' }
     const scoped = await auth.request('/google', { method: 'GET' }, { ...base, ...creds } as AppEnv['Bindings'])
-    expect(new URL(scoped.headers.get('location') ?? '').searchParams.get('hd')).toBe('example.com')
+    const params = new URL(scoped.headers.get('location') ?? '').searchParams
+    expect(params.has('hd')).toBe(false)
+    expect(params.get('prompt')).toBe('select_account')
 
     const open = await auth.request('/google', { method: 'GET' }, { ...base, ...creds, ALLOWED_HD: '*' } as AppEnv['Bindings'])
     expect(open.status).toBe(302)

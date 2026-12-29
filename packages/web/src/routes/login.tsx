@@ -222,19 +222,6 @@ export function Component() {
                 </Button>
               )}
 
-              {googleEnabled && (
-                <Button
-                  className="mt-3 w-full"
-                  variant="outline"
-                  onClick={() =>
-                    window.location.assign(
-                      `/api/auth/google?guest=1${next ? `&next=${encodeURIComponent(next)}` : ''}`,
-                    )
-                  }
-                >
-                  Sign in as an invited guest
-                </Button>
-              )}
               {bootstrapAvailable && <SetupPanel next={next} withDivider={googleEnabled || oidcEnabled} />}
 
               {import.meta.env.DEV && (

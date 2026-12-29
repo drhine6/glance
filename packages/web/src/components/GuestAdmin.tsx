@@ -21,7 +21,7 @@ export function GuestAdmin({ data }: { data: GuestsData }) {
   const [draft, setDraft] = useState<Invitation | null>(null)
   const [busy, setBusy] = useState(false)
   const { revalidate } = useRevalidator()
-  const link = `${window.location.origin}/api/auth/google?guest=1`
+  const link = `${window.location.origin}/login`
   async function save(g: Invitation, revoke = false) {
     if (revoke && !window.confirm(`Revoke access for ${g.email} and remove all direct page shares?`)) return
     setBusy(true)

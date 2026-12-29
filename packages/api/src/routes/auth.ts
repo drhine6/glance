@@ -126,8 +126,8 @@ auth.get('/google', async (c) => {
   if (!isGoogleEnabled(c.env)) return c.notFound()
   return beginOauth(c, 'google', (state, codeVerifier) => {
     const url = createGoogle(c.env).createAuthorizationURL(state, codeVerifier, OAUTH_SCOPES)
-    // UX hint only; the hd claim is verified server-side. Open signup has no domain to hint.
-    if (!isOpenSignup(c.env) && c.req.query('guest') !== '1') url.searchParams.set('hd', c.env.ALLOWED_HD)
+    // Employees and invited guests use the same picker. Check eligibility in the callback.
+    url.searchParams.set('prompt', 'select_account')
     return url
   })
 })
